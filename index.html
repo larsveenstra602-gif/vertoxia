@@ -790,79 +790,296 @@
     </script>
 
 </body>
-<!-- CLIENT PANEL OVERLAY / SECTIE (#panel) -->
-<div id="panel" class="hidden fixed inset-0 z-50 bg-zinc-950/95 backdrop-blur-md overflow-y-auto">
-  <div class="max-w-5xl mx-auto px-6 py-8">
-    <div class="flex justify-between items-center border-b border-zinc-800 pb-4 mb-8">
-      <div class="flex items-center gap-3">
-        <img src="logo.png" alt="Vertoxia" class="w-7 h-7 rounded" />
-        <span class="font-bold text-lg">Vertoxia <span class="text-zinc-500 font-normal">Client Panel</span></span>
+<!-- CLIENT PANEL CSS & MODAL (#panel) -->
+<style>
+  #panel {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(9, 9, 11, 0.96);
+    backdrop-filter: blur(10px);
+    overflow-y: auto;
+    color: #f4f4f5;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  #panel.vp-open {
+    display: block;
+  }
+  .vp-hidden {
+    display: none !important;
+  }
+  .vp-container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 28px 20px;
+  }
+  .vp-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #27272a;
+    padding-bottom: 16px;
+    margin-bottom: 32px;
+  }
+  .vp-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 18px;
+  }
+  .vp-brand img {
+    width: 28px !important;
+    height: 28px !important;
+    max-width: 28px !important;
+    max-height: 28px !important;
+    object-fit: contain;
+    border-radius: 6px;
+  }
+  .vp-brand span {
+    color: #71717a;
+    font-weight: 400;
+  }
+  .vp-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .vp-btn {
+    background: #18181b;
+    color: #f4f4f5;
+    border: 1px solid #3f3f46;
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .vp-btn:hover {
+    background: #27272a;
+  }
+  .vp-btn-primary {
+    width: 100%;
+    background: #ffffff;
+    color: #09090b;
+    font-weight: 600;
+    border: none;
+    padding: 11px;
+    border-radius: 8px;
+    font-size: 14px;
+    cursor: pointer;
+    margin-top: 6px;
+  }
+  .vp-btn-primary:hover {
+    background: #e4e4e7;
+  }
+  .vp-card {
+    background: #121215;
+    border: 1px solid #27272a;
+    border-radius: 16px;
+    padding: 28px;
+  }
+  .vp-auth-card {
+    max-width: 400px;
+    margin: 40px auto;
+  }
+  .vp-auth-card h2 {
+    margin: 0 0 6px 0;
+    font-size: 22px;
+  }
+  .vp-auth-card p.vp-sub {
+    margin: 0 0 20px 0;
+    color: #a1a1aa;
+    font-size: 13px;
+  }
+  .vp-field {
+    margin-bottom: 14px;
+  }
+  .vp-field label {
+    display: block;
+    font-size: 12px;
+    color: #a1a1aa;
+    margin-bottom: 5px;
+  }
+  .vp-input, .vp-select {
+    width: 100%;
+    box-sizing: border-box;
+    background: #09090b;
+    border: 1px solid #27272a;
+    color: #f4f4f5;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+  }
+  .vp-input:focus, .vp-select:focus {
+    border-color: #52525b;
+  }
+  .vp-error {
+    background: rgba(239, 68, 68, 0.12);
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    color: #f87171;
+    font-size: 13px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    margin-bottom: 14px;
+  }
+  .vp-toggle {
+    text-align: center;
+    font-size: 13px;
+    color: #a1a1aa;
+    margin-top: 18px;
+  }
+  .vp-toggle button {
+    background: none;
+    border: none;
+    color: #ffffff;
+    text-decoration: underline;
+    cursor: pointer;
+    font-size: 13px;
+  }
+  .vp-admin-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .vp-bots-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 16px;
+    margin-top: 14px;
+  }
+  .vp-bot-card {
+    background: #121215;
+    border: 1px solid #27272a;
+    border-radius: 14px;
+    padding: 20px;
+  }
+  .vp-bot-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .vp-badge {
+    font-size: 11px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+  .vp-online {
+    background: rgba(34, 197, 94, 0.12);
+    color: #4ade80;
+    border: 1px solid rgba(34, 197, 94, 0.3);
+  }
+  .vp-offline {
+    background: rgba(239, 68, 68, 0.12);
+    color: #f87171;
+    border: 1px solid rgba(239, 68, 68, 0.3);
+  }
+  .vp-controls {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid #27272a;
+  }
+  .vp-btn-sm {
+    border: none;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    color: #fff;
+  }
+  .vp-console {
+    background: #09090b;
+    border: 1px solid #27272a;
+    border-radius: 10px;
+    padding: 14px;
+    color: #4ade80;
+    font-family: monospace;
+    font-size: 12px;
+    height: 200px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    margin-top: 10px;
+  }
+</style>
+
+<div id="panel">
+  <div class="vp-container">
+    <div class="vp-header">
+      <div class="vp-brand">
+        <img src="logo.png" alt="Vertoxia" />
+        <div>Vertoxia <span>Client Panel</span></div>
       </div>
-      <div class="flex items-center gap-3">
-        <span id="panelUserEmail" class="hidden text-xs text-zinc-400"></span>
-        <button id="panelLogoutBtn" onclick="panelLogout()" class="hidden bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 px-3 py-1.5 rounded-lg text-xs">Logout</button>
-        <button onclick="closePanelView()" class="bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 px-3 py-1.5 rounded-lg text-xs">Back to Site ✕</button>
+      <div class="vp-actions">
+        <span id="panelUserEmail" class="vp-hidden" style="font-size:13px;color:#a1a1aa;"></span>
+        <button id="panelLogoutBtn" onclick="panelLogout()" class="vp-btn vp-hidden">Logout</button>
+        <button onclick="closePanelView()" class="vp-btn">Back to Site ✕</button>
       </div>
     </div>
 
-    <!-- Login / Register Box -->
-    <div id="panelAuthBox" class="max-w-md mx-auto mt-12 bg-zinc-900 border border-zinc-800 rounded-2xl p-8">
-      <h2 id="panelAuthTitle" class="text-2xl font-bold mb-1">Client Login</h2>
-      <p id="panelAuthSub" class="text-zinc-400 text-sm mb-6">Sign in to manage your 24/7 Discord bots.</p>
-      <div id="panelAuthErr" class="hidden bg-red-500/10 border border-red-500/30 text-red-400 text-xs p-3 rounded-lg mb-4"></div>
+    <!-- Login / Register -->
+    <div id="panelAuthBox" class="vp-card vp-auth-card">
+      <h2 id="panelAuthTitle">Client Login</h2>
+      <p id="panelAuthSub" class="vp-sub">Sign in to manage your 24/7 Discord bots.</p>
+      <div id="panelAuthErr" class="vp-error vp-hidden"></div>
 
-      <form onsubmit="panelSubmitAuth(event)" class="space-y-4">
-        <div id="panelUserWrap" class="hidden">
-          <label class="block text-xs text-zinc-400 mb-1">Username</label>
-          <input id="pUsername" type="text" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm" placeholder="Your name" />
+      <form onsubmit="panelSubmitAuth(event)">
+        <div id="panelUserWrap" class="vp-field vp-hidden">
+          <label>Username</label>
+          <input id="pUsername" type="text" class="vp-input" placeholder="Your name" />
         </div>
-        <div>
-          <label class="block text-xs text-zinc-400 mb-1">Email</label>
-          <input id="pEmail" type="email" required class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm" placeholder="you@example.com" />
+        <div class="vp-field">
+          <label>Email</label>
+          <input id="pEmail" type="email" required class="vp-input" placeholder="you@example.com" />
         </div>
-        <div>
-          <label class="block text-xs text-zinc-400 mb-1">Password</label>
-          <input id="pPassword" type="password" required class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm" placeholder="••••••••" />
+        <div class="vp-field">
+          <label>Password</label>
+          <input id="pPassword" type="password" required class="vp-input" placeholder="••••••••" />
         </div>
-        <button type="submit" id="panelSubmitBtn" class="w-full bg-white text-zinc-950 font-semibold py-2.5 rounded-lg text-sm hover:bg-zinc-200">Sign In</button>
+        <button type="submit" id="panelSubmitBtn" class="vp-btn-primary">Sign In</button>
       </form>
 
-      <p class="text-center text-xs text-zinc-400 mt-5">
+      <div class="vp-toggle">
         <span id="panelToggleTxt">Don't have an account?</span>
-        <button type="button" onclick="panelToggleMode()" id="panelToggleBtn" class="text-white underline ml-1">Register</button>
-      </p>
+        <button type="button" onclick="panelToggleMode()" id="panelToggleBtn">Register</button>
+      </div>
     </div>
 
-    <!-- Dashboard (zichtbaar na login) -->
-    <div id="panelDashBox" class="hidden space-y-6">
-      <!-- Admin Deploy Balk -->
-      <div id="panelAdminBox" class="hidden bg-zinc-900 border border-zinc-800 rounded-2xl p-6">
-        <h3 class="font-semibold text-base mb-1">Admin — Deploy New Bot Container</h3>
-        <p class="text-xs text-zinc-400 mb-4">Starts an isolated Docker container on Oracle with RAM & 0.1 vCPU limits.</p>
-        <form onsubmit="panelCreateBot(event)" class="grid grid-cols-1 md:grid-cols-5 gap-3">
-          <input id="cOwnerEmail" type="email" required placeholder="Client Email" class="bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm" />
-          <input id="cBotName" type="text" required placeholder="Bot Name" class="bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm" />
-          <select id="cPlan" class="bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm">
+    <!-- Dashboard -->
+    <div id="panelDashBox" class="vp-hidden">
+      <div id="panelAdminBox" class="vp-card vp-hidden" style="margin-bottom:24px;">
+        <h3 style="margin:0 0 4px 0;">Admin — Deploy New Bot Container</h3>
+        <p style="margin:0;font-size:12px;color:#a1a1aa;">Creates an isolated Docker container on Oracle with RAM & 0.1 vCPU limits.</p>
+        <form onsubmit="panelCreateBot(event)" class="vp-admin-grid">
+          <input id="cOwnerEmail" type="email" required placeholder="Client Email" class="vp-input" />
+          <input id="cBotName" type="text" required placeholder="Bot Name" class="vp-input" />
+          <select id="cPlan" class="vp-select">
             <option value="Starter|64">Starter (64 MB)</option>
             <option value="Community|128">Community (128 MB)</option>
             <option value="Pro|256">Pro (256 MB)</option>
             <option value="Enterprise|512">Enterprise (512 MB)</option>
           </select>
-          <input id="cToken" type="password" required placeholder="Discord Bot Token" class="bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm" />
-          <button type="submit" class="bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold rounded-lg px-4 py-2 text-sm">Deploy</button>
+          <input id="cToken" type="password" required placeholder="Discord Bot Token" class="vp-input" />
+          <button type="submit" class="vp-btn-sm" style="background:#10b981;color:#09090b;">Deploy</button>
         </form>
       </div>
 
-      <h3 class="text-lg font-bold">Your Services</h3>
-      <div id="panelBotsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+      <h3 style="margin:0;">Your Services</h3>
+      <div id="panelBotsGrid" class="vp-bots-grid"></div>
 
-      <!-- Live Console -->
-      <div id="panelConsole" class="hidden bg-zinc-900 border border-zinc-800 rounded-2xl p-5">
-        <div class="flex justify-between items-center mb-2">
-          <span class="text-xs font-semibold">Live Console — <span id="pConsoleTitle" class="text-zinc-400"></span></span>
-          <button onclick="document.getElementById('panelConsole').classList.add('hidden')" class="text-xs text-zinc-400 hover:text-white">Close</button>
+      <div id="panelConsole" class="vp-card vp-hidden" style="margin-top:20px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="font-size:13px;">Live Console — <span id="pConsoleTitle" style="color:#a1a1aa;"></span></strong>
+          <button onclick="document.getElementById('panelConsole').classList.add('vp-hidden')" class="vp-btn" style="padding:4px 10px;font-size:12px;">Close</button>
         </div>
-        <pre id="pConsoleOut" class="bg-zinc-950 border border-zinc-800 rounded-xl p-4 text-xs text-emerald-400 font-mono h-52 overflow-y-auto whitespace-pre-wrap"></pre>
+        <pre id="pConsoleOut" class="vp-console"></pre>
       </div>
     </div>
   </div>
@@ -873,13 +1090,13 @@
 
   function openPanelView() {
     window.location.hash = 'panel';
-    document.getElementById('panel').classList.remove('hidden');
+    document.getElementById('panel').classList.add('vp-open');
     panelCheckAuth();
   }
 
   function closePanelView() {
     history.pushState('', document.title, window.location.pathname + window.location.search);
-    document.getElementById('panel').classList.add('hidden');
+    document.getElementById('panel').classList.remove('vp-open');
   }
 
   window.addEventListener('hashchange', () => {
@@ -891,7 +1108,7 @@
     pRegister = !pRegister;
     document.getElementById('panelAuthTitle').innerText = pRegister ? 'Create Account' : 'Client Login';
     document.getElementById('panelAuthSub').innerText = pRegister ? 'Register a Vertoxia panel account.' : 'Sign in to manage your 24/7 Discord bots.';
-    document.getElementById('panelUserWrap').classList.toggle('hidden', !pRegister);
+    document.getElementById('panelUserWrap').classList.toggle('vp-hidden', !pRegister);
     document.getElementById('panelSubmitBtn').innerText = pRegister ? 'Register' : 'Sign In';
     document.getElementById('panelToggleTxt').innerText = pRegister ? 'Already have an account?' : "Don't have an account?";
     document.getElementById('panelToggleBtn').innerText = pRegister ? 'Sign In' : 'Register';
@@ -900,7 +1117,7 @@
   async function panelSubmitAuth(e) {
     e.preventDefault();
     const err = document.getElementById('panelAuthErr');
-    err.classList.add('hidden');
+    err.classList.add('vp-hidden');
     const res = await fetch(pRegister ? '/api/register' : '/api/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -913,7 +1130,7 @@
     const data = await res.json();
     if (!res.ok) {
       err.innerText = data.error;
-      err.classList.remove('hidden');
+      err.classList.remove('vp-hidden');
     } else {
       panelCheckAuth();
     }
@@ -928,12 +1145,12 @@
     const res = await fetch('/api/me');
     if (!res.ok) return;
     const user = await res.json();
-    document.getElementById('panelAuthBox').classList.add('hidden');
-    document.getElementById('panelDashBox').classList.remove('hidden');
-    document.getElementById('panelUserEmail').classList.remove('hidden');
-    document.getElementById('panelLogoutBtn').classList.remove('hidden');
+    document.getElementById('panelAuthBox').classList.add('vp-hidden');
+    document.getElementById('panelDashBox').classList.remove('vp-hidden');
+    document.getElementById('panelUserEmail').classList.remove('vp-hidden');
+    document.getElementById('panelLogoutBtn').classList.remove('vp-hidden');
     document.getElementById('panelUserEmail').innerText = user.email;
-    if (user.is_admin) document.getElementById('panelAdminBox').classList.remove('hidden');
+    if (user.is_admin) document.getElementById('panelAdminBox').classList.remove('vp-hidden');
     panelLoadBots();
   }
 
@@ -942,24 +1159,22 @@
     const bots = await res.json();
     const grid = document.getElementById('panelBotsGrid');
     if (!bots.length) {
-      grid.innerHTML = `<div class="bg-zinc-900 border border-zinc-800 rounded-xl p-6 text-sm text-zinc-400">No active bots found on your account yet. Open a ticket in Discord to order!</div>`;
+      grid.innerHTML = `<div class="vp-bot-card" style="color:#a1a1aa;font-size:13px;">No active bots found on your account yet. Open a ticket in Discord to order!</div>`;
       return;
     }
     grid.innerHTML = bots.map(b => `
-      <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 flex flex-col justify-between gap-4">
-        <div>
-          <div class="flex justify-between items-center mb-1">
-            <h4 class="font-bold text-base">${b.name}</h4>
-            <span class="text-xs px-2 py-0.5 rounded-full ${b.status === 'online' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30' : 'bg-red-500/10 text-red-400 border border-red-500/30'}">${b.status.toUpperCase()}</span>
-          </div>
-          <p class="text-xs text-zinc-400">Plan: <strong class="text-zinc-200">${b.plan}</strong> • RAM: <strong class="text-zinc-200">${b.ram_mb} MB</strong> • CPU: <strong class="text-zinc-200">0.1 vCPU</strong></p>
-          ${b.owner_email ? `<p class="text-xs text-zinc-500 mt-1">Client: ${b.owner_email}</p>` : ''}
+      <div class="vp-bot-card">
+        <div class="vp-bot-top">
+          <strong>${b.name}</strong>
+          <span class="vp-badge ${b.status === 'online' ? 'vp-online' : 'vp-offline'}">${b.status.toUpperCase()}</span>
         </div>
-        <div class="flex gap-2 pt-3 border-t border-zinc-800">
-          <button onclick="panelControl(${b.id}, 'start')" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs px-3 py-1.5 rounded-lg">Start</button>
-          <button onclick="panelControl(${b.id}, 'restart')" class="bg-amber-600 hover:bg-amber-500 text-white text-xs px-3 py-1.5 rounded-lg">Restart</button>
-          <button onclick="panelControl(${b.id}, 'stop')" class="bg-red-600 hover:bg-red-500 text-white text-xs px-3 py-1.5 rounded-lg">Stop</button>
-          <button onclick="panelLogs(${b.id}, '${b.name}')" class="ml-auto bg-zinc-800 hover:bg-zinc-700 text-xs px-3 py-1.5 rounded-lg">Console</button>
+        <div style="font-size:12px;color:#a1a1aa;">Plan: <strong style="color:#fff;">${b.plan}</strong> • RAM: <strong style="color:#fff;">${b.ram_mb} MB</strong> • CPU: <strong style="color:#fff;">0.1 vCPU</strong></div>
+        ${b.owner_email ? `<div style="font-size:11px;color:#71717a;margin-top:4px;">Client: ${b.owner_email}</div>` : ''}
+        <div class="vp-controls">
+          <button onclick="panelControl(${b.id}, 'start')" class="vp-btn-sm" style="background:#16a34a;">Start</button>
+          <button onclick="panelControl(${b.id}, 'restart')" class="vp-btn-sm" style="background:#d97706;">Restart</button>
+          <button onclick="panelControl(${b.id}, 'stop')" class="vp-btn-sm" style="background:#dc2626;">Stop</button>
+          <button onclick="panelLogs(${b.id}, '${b.name}')" class="vp-btn-sm" style="background:#27272a;margin-left:auto;">Console</button>
         </div>
       </div>
     `).join('');
@@ -971,7 +1186,7 @@
   }
 
   async function panelLogs(id, name) {
-    document.getElementById('panelConsole').classList.remove('hidden');
+    document.getElementById('panelConsole').classList.remove('vp-hidden');
     document.getElementById('pConsoleTitle').innerText = name;
     document.getElementById('pConsoleOut').innerText = 'Loading logs...';
     const res = await fetch(`/api/bots/${id}/logs`);
