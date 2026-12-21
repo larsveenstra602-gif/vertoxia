@@ -1025,70 +1025,266 @@
       </div>
     </div>
 
-    <!-- Login / Register -->
-    <div id="panelAuthBox" class="vp-card vp-auth-card">
-      <h2 id="panelAuthTitle">Client Login</h2>
-      <p id="panelAuthSub" class="vp-sub">Sign in to manage your 24/7 Discord bots.</p>
-      <div id="panelAuthErr" class="vp-error vp-hidden"></div>
+<!-- VERTOXIA CLIENT & OWNER CONSOLE -->
+<style>
+  #panel {
+    position: fixed; inset: 0; z-index: 9999; display: none;
+    background: #09090b; color: #e4e4e7; font-family: 'Inter', -apple-system, sans-serif;
+    overflow-y: auto;
+  }
+  #panel.vp-open { display: flex; }
+  .vp-hidden { display: none !important; }
+
+  /* Auth View */
+  .vp-auth-wrap {
+    width: 100%; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px;
+    background: radial-gradient(circle at 50% 0%, #18181b 0%, #09090b 65%);
+  }
+  .vp-auth-card {
+    width: 100%; max-width: 380px; background: #0c0c0e; border: 1px solid #27272a;
+    border-radius: 10px; padding: 28px;
+  }
+  .vp-brand { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+  .vp-brand-title { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; color: #fafafa; }
+  .vp-back-link { font-size: 12px; color: #71717a; background: none; border: none; cursor: pointer; }
+  .vp-back-link:hover { color: #e4e4e7; }
+
+  .vp-label { display: block; font-size: 12px; font-weight: 500; color: #a1a1aa; margin-bottom: 6px; }
+  .vp-input, .vp-select {
+    width: 100%; background: #121215; border: 1px solid #27272a; border-radius: 6px;
+    padding: 9px 12px; color: #fafafa; font-size: 13px; outline: none; transition: border-color .15s;
+    box-sizing: border-box;
+  }
+  .vp-input:focus, .vp-select:focus { border-color: #52525b; }
+  .vp-field { margin-bottom: 14px; }
+
+  .vp-btn-primary {
+    width: 100%; background: #fafafa; color: #09090b; border: none; border-radius: 6px;
+    padding: 10px 14px; font-size: 13px; font-weight: 600; cursor: pointer; transition: opacity .15s;
+  }
+  .vp-btn-primary:hover { opacity: 0.9; }
+  .vp-err {
+    background: rgba(127, 29, 29, 0.25); border: 1px solid #7f1d1d; color: #fca5a5;
+    font-size: 12px; padding: 8px 10px; border-radius: 6px; margin-bottom: 14px;
+  }
+
+  /* Dashboard Layout */
+  .vp-layout { display: flex; width: 100%; min-height: 100vh; }
+  .vp-sidebar {
+    width: 230px; background: #0c0c0e; border-right: 1px solid #1f1f23;
+    display: flex; flex-direction: column; padding: 20px 14px; flex-shrink: 0;
+  }
+  .vp-nav-group { display: flex; flex-direction: column; gap: 4px; margin-top: 20px; }
+  .vp-nav-item {
+    text-align: left; background: transparent; border: none; color: #a1a1aa;
+    padding: 8px 10px; border-radius: 6px; font-size: 13px; font-weight: 500; cursor: pointer;
+  }
+  .vp-nav-item:hover { background: #18181b; color: #fafafa; }
+  .vp-nav-item.active { background: #18181b; color: #fafafa; border: 1px solid #27272a; }
+  .vp-sidebar-footer { margin-top: auto; border-top: 1px solid #1f1f23; padding-top: 14px; }
+
+  .vp-main { flex: 1; padding: 28px 36px; max-width: 1120px; }
+  .vp-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-bottom: 18px; border-bottom: 1px solid #1f1f23; margin-bottom: 24px;
+  }
+  .vp-h1 { font-size: 18px; font-weight: 600; letter-spacing: -0.02em; margin: 0; }
+  .vp-sub { font-size: 12px; color: #71717a; margin-top: 3px; }
+
+  /* Instance Cards & Table */
+  .vp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; }
+  .vp-card {
+    background: #0c0c0e; border: 1px solid #1f1f23; border-radius: 8px; padding: 18px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .vp-card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .vp-bot-name { font-size: 14px; font-weight: 600; color: #fafafa; }
+  .vp-status {
+    display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 500;
+    padding: 3px 8px; border-radius: 99px; background: #141417; border: 1px solid #27272a;
+  }
+  .vp-dot { width: 6px; height: 6px; border-radius: 50%; }
+  .vp-dot.on { background: #22c55e; }
+  .vp-dot.off { background: #ef4444; }
+
+  .vp-specs {
+    display: flex; gap: 8px; flex-wrap: wrap; font-family: ui-monospace, monospace;
+    font-size: 11px; color: #a1a1aa; margin-bottom: 14px;
+  }
+  .vp-spec-tag { background: #141417; border: 1px solid #27272a; padding: 3px 7px; border-radius: 4px; }
+
+  .vp-actions { display: flex; gap: 6px; border-top: 1px solid #1f1f23; padding-top: 12px; }
+  .vp-act {
+    background: #141417; border: 1px solid #27272a; color: #e4e4e7; border-radius: 5px;
+    padding: 5px 10px; font-size: 12px; font-weight: 500; cursor: pointer;
+  }
+  .vp-act:hover { background: #1f1f23; }
+  .vp-act.danger { color: #f87171; border-color: #3f1d1d; }
+  .vp-act.danger:hover { background: #2a1212; }
+
+  /* Console Drawer */
+  .vp-terminal {
+    margin-top: 22px; background: #070709; border: 1px solid #1f1f23; border-radius: 8px; overflow: hidden;
+  }
+  .vp-term-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 9px 14px; background: #0c0c0e; border-bottom: 1px solid #1f1f23;
+    font-size: 12px; font-family: ui-monospace, monospace; color: #a1a1aa;
+  }
+  .vp-term-body {
+    padding: 14px; font-family: ui-monospace, monospace; font-size: 12px; line-height: 1.55;
+    color: #d4d4d8; max-height: 260px; overflow-y: auto; white-space: pre-wrap; margin: 0;
+  }
+
+  /* Deploy Form */
+  .vp-deploy-box {
+    max-width: 560px; background: #0c0c0e; border: 1px solid #1f1f23; border-radius: 8px; padding: 22px;
+  }
+  .vp-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  @media (max-width: 768px) {
+    .vp-layout { flex-direction: column; }
+    .vp-sidebar { width: 100%; border-right: none; border-bottom: 1px solid #1f1f23; }
+    .vp-main { padding: 20px; }
+    .vp-row-2 { grid-template-columns: 1fr; }
+  }
+</style>
+
+<div id="panel">
+  <!-- AUTH VIEW -->
+  <div id="panelAuthBox" class="vp-auth-wrap">
+    <div class="vp-auth-card">
+      <div class="vp-brand">
+        <span class="vp-brand-title">Vertoxia Console</span>
+        <button class="vp-back-link" onclick="closePanelView()">← Back to site</button>
+      </div>
+      <div style="margin-bottom: 18px;">
+        <div id="panelAuthTitle" style="font-size: 16px; font-weight: 600; color: #fafafa;">Sign in</div>
+        <div id="panelAuthSub" style="font-size: 12px; color: #71717a; margin-top: 2px;">Access your bot instances and live logs.</div>
+      </div>
+
+      <div id="panelAuthErr" class="vp-err vp-hidden"></div>
 
       <form onsubmit="panelSubmitAuth(event)">
         <div id="panelUserWrap" class="vp-field vp-hidden">
-          <label>Username</label>
-          <input id="pUsername" type="text" class="vp-input" placeholder="Your name" />
+          <label class="vp-label">Username</label>
+          <input id="pUsername" class="vp-input" placeholder="e.g. lars">
         </div>
         <div class="vp-field">
-          <label>Email</label>
-          <input id="pEmail" type="email" required class="vp-input" placeholder="you@example.com" />
+          <label class="vp-label">Email address</label>
+          <input id="pEmail" type="email" class="vp-input" required placeholder="you@domain.com">
         </div>
         <div class="vp-field">
-          <label>Password</label>
-          <input id="pPassword" type="password" required class="vp-input" placeholder="••••••••" />
+          <label class="vp-label">Password</label>
+          <input id="pPassword" type="password" class="vp-input" required placeholder="••••••••">
         </div>
-        <button type="submit" id="panelSubmitBtn" class="vp-btn-primary">Sign In</button>
+        <button id="panelSubmitBtn" type="submit" class="vp-btn-primary">Continue</button>
       </form>
 
-      <div class="vp-toggle">
-        <span id="panelToggleTxt">Don't have an account?</span>
-        <button type="button" onclick="panelToggleMode()" id="panelToggleBtn">Register</button>
+      <div style="margin-top: 16px; text-align: center; font-size: 12px; color: #71717a;">
+        <span id="panelToggleTxt">No account yet?</span>
+        <button id="panelToggleBtn" onclick="panelToggleMode()" style="background:none;border:none;color:#e4e4e7;font-weight:500;cursor:pointer;text-decoration:underline;">Create account</button>
       </div>
     </div>
+  </div>
 
-    <!-- Dashboard -->
-    <div id="panelDashBox" class="vp-hidden">
-      <div id="panelAdminBox" class="vp-card vp-hidden" style="margin-bottom:24px;">
-        <h3 style="margin:0 0 4px 0;">Admin — Deploy New Bot Container</h3>
-        <p style="margin:0;font-size:12px;color:#a1a1aa;">Creates an isolated Docker container on Oracle with RAM & 0.1 vCPU limits.</p>
-        <form onsubmit="panelCreateBot(event)" class="vp-admin-grid">
-          <input id="cOwnerEmail" type="email" required placeholder="Client Email" class="vp-input" />
-          <input id="cBotName" type="text" required placeholder="Bot Name" class="vp-input" />
-          <select id="cPlan" class="vp-select">
-            <option value="Starter|64">Starter (64 MB)</option>
-            <option value="Community|128">Community (128 MB)</option>
-            <option value="Pro|256">Pro (256 MB)</option>
-            <option value="Enterprise|512">Enterprise (512 MB)</option>
-          </select>
-          <input id="cToken" type="password" required placeholder="Discord Bot Token" class="vp-input" />
-          <button type="submit" class="vp-btn-sm" style="background:#10b981;color:#09090b;">Deploy</button>
-        </form>
+  <!-- DASHBOARD VIEW -->
+  <div id="panelDashBox" class="vp-layout vp-hidden">
+    <aside class="vp-sidebar">
+      <div class="vp-brand" style="margin-bottom:0; padding: 0 6px;">
+        <span class="vp-brand-title">Vertoxia Cloud</span>
+        <span id="vpRoleBadge" style="font-size:10px;background:#18181b;border:1px solid #27272a;padding:2px 6px;border-radius:4px;color:#a1a1aa;">CLIENT</span>
       </div>
 
-      <h3 style="margin:0;">Your Services</h3>
-      <div id="panelBotsGrid" class="vp-bots-grid"></div>
+      <nav class="vp-nav-group">
+        <button id="navInstances" class="vp-nav-item active" onclick="switchPanelTab('instances')">Instances</button>
+        <button id="navDeploy" class="vp-nav-item vp-hidden" onclick="switchPanelTab('deploy')">Deploy Container</button>
+        <button class="vp-nav-item" onclick="closePanelView()">Return to Website</button>
+      </nav>
 
-      <div id="panelConsole" class="vp-card vp-hidden" style="margin-top:20px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <strong style="font-size:13px;">Live Console — <span id="pConsoleTitle" style="color:#a1a1aa;"></span></strong>
-          <button onclick="document.getElementById('panelConsole').classList.add('vp-hidden')" class="vp-btn" style="padding:4px 10px;font-size:12px;">Close</button>
+      <div class="vp-sidebar-footer">
+        <div id="panelUserEmail" style="font-size:12px;color:#a1a1aa;padding:0 6px 10px;overflow:hidden;text-overflow:ellipsis;"></div>
+        <button onclick="panelLogout()" class="vp-nav-item" style="width:100%;color:#f87171;">Sign out</button>
+      </div>
+    </aside>
+
+    <main class="vp-main">
+      <!-- TAB: INSTANCES -->
+      <div id="tabInstances">
+        <div class="vp-header">
+          <div>
+            <h1 class="vp-h1">Bot Instances</h1>
+            <div class="vp-sub">Isolated container runtime • Amsterdam (eu-amsterdam-1)</div>
+          </div>
+          <button onclick="panelLoadBots()" class="vp-act">Refresh</button>
         </div>
-        <pre id="pConsoleOut" class="vp-console"></pre>
+
+        <div id="panelBotsGrid" class="vp-grid"></div>
+
+        <div id="panelConsole" class="vp-terminal vp-hidden">
+          <div class="vp-term-bar">
+            <span>stdout — <strong id="pConsoleTitle" style="color:#fafafa;">instance</strong></span>
+            <button onclick="document.getElementById('panelConsole').classList.add('vp-hidden')" style="background:none;border:none;color:#71717a;cursor:pointer;">Close</button>
+          </div>
+          <pre id="pConsoleOut" class="vp-term-body"></pre>
+        </div>
       </div>
-    </div>
+
+      <!-- TAB: OWNER DEPLOY -->
+      <div id="tabDeploy" class="vp-hidden">
+        <div class="vp-header">
+          <div>
+            <h1 class="vp-h1">Deploy Container</h1>
+            <div class="vp-sub">Provision a new Node.js or Python container for a client account.</div>
+          </div>
+        </div>
+
+        <div class="vp-deploy-box">
+          <form onsubmit="panelCreateBot(event)">
+            <div class="vp-row-2">
+              <div class="vp-field">
+                <label class="vp-label">Client Email</label>
+                <input id="cOwnerEmail" type="email" class="vp-input" required placeholder="client@domain.com">
+              </div>
+              <div class="vp-field">
+                <label class="vp-label">Instance Name</label>
+                <input id="cBotName" class="vp-input" required placeholder="e.g. ModerationBot">
+              </div>
+            </div>
+
+            <div class="vp-row-2">
+              <div class="vp-field">
+                <label class="vp-label">Resource Tier</label>
+                <select id="cPlan" class="vp-select">
+                  <option value="Starter|64">Starter — 64 MB RAM / 0.1 vCPU</option>
+                  <option value="Standard|128" selected>Standard — 128 MB RAM / 0.1 vCPU</option>
+                  <option value="Pro|256">Pro — 256 MB RAM / 0.1 vCPU</option>
+                  <option value="Enterprise|512">Enterprise — 512 MB RAM / 0.1 vCPU</option>
+                </select>
+              </div>
+              <div class="vp-field">
+                <label class="vp-label">GitHub Repository URL (optional)</label>
+                <input id="cGithubUrl" class="vp-input" placeholder="https://github.com">
+              </div>
+            </div>
+
+            <div class="vp-field">
+              <label class="vp-label">Discord Bot Token</label>
+              <input id="cToken" type="password" class="vp-input" required placeholder="Paste Discord token">
+            </div>
+
+            <button type="submit" class="vp-btn-primary">Provision & Start Container</button>
+          </form>
+        </div>
+      </div>
+    </main>
   </div>
 </div>
 
 <script>
- const API_URL = 'https://www.vertoxia.nl';
+  const API_URL = 'https://vertoxia.nl';
   let pRegister = false;
+  let pIsAdmin = false;
 
   function openPanelView() {
     window.location.hash = 'panel';
@@ -1106,14 +1302,21 @@
   });
   if (window.location.hash === '#panel') openPanelView();
 
+  function switchPanelTab(tab) {
+    document.getElementById('tabInstances').classList.toggle('vp-hidden', tab !== 'instances');
+    document.getElementById('tabDeploy').classList.toggle('vp-hidden', tab !== 'deploy');
+    document.getElementById('navInstances').classList.toggle('active', tab === 'instances');
+    document.getElementById('navDeploy').classList.toggle('active', tab === 'deploy');
+  }
+
   function panelToggleMode() {
     pRegister = !pRegister;
-    document.getElementById('panelAuthTitle').innerText = pRegister ? 'Create Account' : 'Client Login';
-    document.getElementById('panelAuthSub').innerText = pRegister ? 'Register a Vertoxia panel account.' : 'Sign in to manage your 24/7 Discord bots.';
+    document.getElementById('panelAuthTitle').innerText = pRegister ? 'Create account' : 'Sign in';
+    document.getElementById('panelAuthSub').innerText = pRegister ? 'Register a Vertoxia client account.' : 'Access your bot instances and live logs.';
     document.getElementById('panelUserWrap').classList.toggle('vp-hidden', !pRegister);
-    document.getElementById('panelSubmitBtn').innerText = pRegister ? 'Register' : 'Sign In';
-    document.getElementById('panelToggleTxt').innerText = pRegister ? 'Already have an account?' : "Don't have an account?";
-    document.getElementById('panelToggleBtn').innerText = pRegister ? 'Sign In' : 'Register';
+    document.getElementById('panelSubmitBtn').innerText = pRegister ? 'Create account' : 'Continue';
+    document.getElementById('panelToggleTxt').innerText = pRegister ? 'Already registered?' : 'No account yet?';
+    document.getElementById('panelToggleBtn').innerText = pRegister ? 'Sign in' : 'Create account';
   }
 
   async function panelSubmitAuth(e) {
@@ -1139,7 +1342,7 @@
         panelCheckAuth();
       }
     } catch {
-      err.innerText = 'cannot connect to the server.';
+      err.innerText = 'Connection failed. Please try again.';
       err.classList.remove('vp-hidden');
     }
   }
@@ -1155,10 +1358,12 @@
     const user = await res.json();
     document.getElementById('panelAuthBox').classList.add('vp-hidden');
     document.getElementById('panelDashBox').classList.remove('vp-hidden');
-    document.getElementById('panelUserEmail').classList.remove('vp-hidden');
-    document.getElementById('panelLogoutBtn').classList.remove('vp-hidden');
     document.getElementById('panelUserEmail').innerText = user.email;
-    if (user.is_admin) document.getElementById('panelAdminBox').classList.remove('vp-hidden');
+    if (user.is_admin) {
+      pIsAdmin = true;
+      document.getElementById('vpRoleBadge').innerText = 'OWNER';
+      document.getElementById('navDeploy').classList.remove('vp-hidden');
+    }
     panelLoadBots();
   }
 
@@ -1167,22 +1372,32 @@
     const bots = await res.json();
     const grid = document.getElementById('panelBotsGrid');
     if (!bots.length) {
-      grid.innerHTML = `<div class="vp-bot-card" style="color:#a1a1aa;font-size:13px;">No active bots found on your account yet. Open a ticket in Discord to order!</div>`;
+      grid.innerHTML = `<div class="vp-card" style="color:#71717a;font-size:13px;">No active bot instances assigned to this account.</div>`;
       return;
     }
     grid.innerHTML = bots.map(b => `
-      <div class="vp-bot-card">
-        <div class="vp-bot-top">
-          <strong>${b.name}</strong>
-          <span class="vp-badge ${b.status === 'online' ? 'vp-online' : 'vp-offline'}">${b.status.toUpperCase()}</span>
+      <div class="vp-card">
+        <div>
+          <div class="vp-card-top">
+            <span class="vp-bot-name">${b.name}</span>
+            <span class="vp-status">
+              <span class="vp-dot ${b.status === 'online' ? 'on' : 'off'}"></span>
+              ${b.status === 'online' ? 'Running' : 'Stopped'}
+            </span>
+          </div>
+          <div class="vp-specs">
+            <span class="vp-spec-tag">${b.plan}</span>
+            <span class="vp-spec-tag">${b.ram_mb} MB RAM</span>
+            <span class="vp-spec-tag">0.1 vCPU</span>
+          </div>
+          ${b.owner_email ? `<div style="font-size:11px;color:#71717a;margin-bottom:10px;">Owner: ${b.owner_email}</div>` : ''}
         </div>
-        <div style="font-size:12px;color:#a1a1aa;">Plan: <strong style="color:#fff;">${b.plan}</strong> • RAM: <strong style="color:#fff;">${b.ram_mb} MB</strong> • CPU: <strong style="color:#fff;">0.1 vCPU</strong></div>
-        ${b.owner_email ? `<div style="font-size:11px;color:#71717a;margin-top:4px;">Client: ${b.owner_email}</div>` : ''}
-        <div class="vp-controls">
-          <button onclick="panelControl(${b.id}, 'start')" class="vp-btn-sm" style="background:#16a34a;">Start</button>
-          <button onclick="panelControl(${b.id}, 'restart')" class="vp-btn-sm" style="background:#d97706;">Restart</button>
-          <button onclick="panelControl(${b.id}, 'stop')" class="vp-btn-sm" style="background:#dc2626;">Stop</button>
-          <button onclick="panelLogs(${b.id}, '${b.name}')" class="vp-btn-sm" style="background:#27272a;margin-left:auto;">Console</button>
+        <div class="vp-actions">
+          <button onclick="panelControl(${b.id}, 'start')" class="vp-act">Start</button>
+          <button onclick="panelControl(${b.id}, 'restart')" class="vp-act">Restart</button>
+          <button onclick="panelControl(${b.id}, 'stop')" class="vp-act">Stop</button>
+          <button onclick="panelLogs(${b.id}, '${b.name}')" class="vp-act" style="margin-left:auto;">Logs</button>
+          ${pIsAdmin ? `<button onclick="panelDeleteBot(${b.id}, '${b.name}')" class="vp-act danger">Delete</button>` : ''}
         </div>
       </div>
     `).join('');
@@ -1196,10 +1411,10 @@
   async function panelLogs(id, name) {
     document.getElementById('panelConsole').classList.remove('vp-hidden');
     document.getElementById('pConsoleTitle').innerText = name;
-    document.getElementById('pConsoleOut').innerText = 'Loading logs...';
+    document.getElementById('pConsoleOut').innerText = 'Fetching container stdout...';
     const res = await fetch(`${API_URL}/api/bots/${id}/logs`, { credentials: 'include' });
     const data = await res.json();
-    document.getElementById('pConsoleOut').innerText = data.logs || 'No logs yet.';
+    document.getElementById('pConsoleOut').innerText = data.logs || 'No output recorded.';
   }
 
   async function panelCreateBot(e) {
@@ -1214,15 +1429,24 @@
         botName: document.getElementById('cBotName').value,
         plan,
         ramMb,
+        githubUrl: document.getElementById('cGithubUrl').value,
         token: document.getElementById('cToken').value
       })
     });
     const data = await res.json();
     if (!res.ok) alert(data.error);
     else {
-      alert('Bot deployed! Code folder on Oracle: ' + data.folderPath);
+      switchPanelTab('instances');
       panelLoadBots();
     }
+  }
+
+  async function panelDeleteBot(id, name) {
+    if (!confirm(`Delete "${name}" permanently? This stops the container and wipes all files.`)) return;
+    const res = await fetch(`${API_URL}/api/bots/${id}`, { method: 'DELETE', credentials: 'include' });
+    const data = await res.json();
+    if (!res.ok) alert(data.error);
+    else panelLoadBots();
   }
 </script>
 </html>
