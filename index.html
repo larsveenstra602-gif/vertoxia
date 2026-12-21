@@ -1087,6 +1087,7 @@
 </div>
 
 <script>
+  const API_URL = 'https://vertoxia.nl';
   let pRegister = false;
 
   function openPanelView() {
@@ -1119,31 +1120,37 @@
     e.preventDefault();
     const err = document.getElementById('panelAuthErr');
     err.classList.add('vp-hidden');
-    const res = await fetch(pRegister ? '/api/register' : '/api/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        username: document.getElementById('pUsername').value,
-        email: document.getElementById('pEmail').value,
-        password: document.getElementById('pPassword').value
-      })
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      err.innerText = data.error;
+    try {
+      const res = await fetch(API_URL + (pRegister ? '/api/register' : '/api/login'), {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          username: document.getElementById('pUsername').value,
+          email: document.getElementById('pEmail').value,
+          password: document.getElementById('pPassword').value
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        err.innerText = data.error;
+        err.classList.remove('vp-hidden');
+      } else {
+        panelCheckAuth();
+      }
+    } catch {
+      err.innerText = 'Kan geen verbinding maken met de server.';
       err.classList.remove('vp-hidden');
-    } else {
-      panelCheckAuth();
     }
   }
 
   async function panelLogout() {
-    await fetch('/api/logout', { method: 'POST' });
+    await fetch(API_URL + '/api/logout', { method: 'POST', credentials: 'include' });
     location.reload();
   }
 
   async function panelCheckAuth() {
-    const res = await fetch('/api/me');
+    const res = await fetch(API_URL + '/api/me', { credentials: 'include' });
     if (!res.ok) return;
     const user = await res.json();
     document.getElementById('panelAuthBox').classList.add('vp-hidden');
@@ -1156,7 +1163,7 @@
   }
 
   async function panelLoadBots() {
-    const res = await fetch('/api/bots');
+    const res = await fetch(API_URL + '/api/bots', { credentials: 'include' });
     const bots = await res.json();
     const grid = document.getElementById('panelBotsGrid');
     if (!bots.length) {
@@ -1182,7 +1189,7 @@
   }
 
   async function panelControl(id, action) {
-    await fetch(`/api/bots/${id}/${action}`, { method: 'POST' });
+    await fetch(`${API_URL}/api/bots/${id}/${action}`, { method: 'POST', credentials: 'include' });
     setTimeout(panelLoadBots, 800);
   }
 
@@ -1190,7 +1197,7 @@
     document.getElementById('panelConsole').classList.remove('vp-hidden');
     document.getElementById('pConsoleTitle').innerText = name;
     document.getElementById('pConsoleOut').innerText = 'Loading logs...';
-    const res = await fetch(`/api/bots/${id}/logs`);
+    const res = await fetch(`${API_URL}/api/bots/${id}/logs`, { credentials: 'include' });
     const data = await res.json();
     document.getElementById('pConsoleOut').innerText = data.logs || 'No logs yet.';
   }
@@ -1198,8 +1205,9 @@
   async function panelCreateBot(e) {
     e.preventDefault();
     const [plan, ramMb] = document.getElementById('cPlan').value.split('|');
-    const res = await fetch('/api/admin/create-bot', {
+    const res = await fetch(API_URL + '/api/admin/create-bot', {
       method: 'POST',
+      credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         ownerEmail: document.getElementById('cOwnerEmail').value,
